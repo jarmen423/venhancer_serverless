@@ -1,0 +1,15 @@
+{
+    "input": {
+        "video_url": "https://your-r2-bucket.r2.cloudflarestorage.com/test-video.mp4",
+        "prompt": "A cinematic scene with detailed textures and vibrant colors",
+        "up_scale": 4,
+        "target_fps": 24,
+        "noise_aug": 250,
+        "solver_mode": "fast",
+        "steps": 15,
+        "guide_scale": 7.5,
+        "s_cond": 8,
+        "seed": 666,
+        "output_key": "enhanced/test-output.mp4"
+    }
+}

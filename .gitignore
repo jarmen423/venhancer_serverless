@@ -1,0 +1,78 @@
+# ============================================================================
+# VEnhancer RunPod Serverless - Git Ignore
+# ============================================================================
+
+# Virtual environments
+.venv*/
+venv*/
+ENV/
+env/
+
+# Environment files (contain secrets)
+.env
+.env.local
+.env.*.local
+
+# Video directories (for local testing)
+input_videos/
+output_videos/
+results/
+
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Model checkpoints (downloaded at Docker build time)
+ckpts/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# HuggingFace/Torch cache
+.cache/
+
+# IDE and editor files
+.vscode/
+.idea/
+.cursor/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Linting cache
+.ruff_cache/
+.mypy_cache/
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Sample video files in VEnhancer (keep text prompts)
+VEnhancer/prompts/*.mp4
+
+# VEnhancer assets (large gif files)
+VEnhancer/assets/

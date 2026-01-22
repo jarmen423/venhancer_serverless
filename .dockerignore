@@ -1,0 +1,60 @@
+# VEnhancer RunPod Serverless - Docker Ignore
+
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv*/
+venv*/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Documentation (not needed in container)
+docs/
+*.md
+!VEnhancer/README.md
+
+# Local development
+.env
+.env.local
+*.log
+
+# Sample prompts (not needed in container)
+VEnhancer/prompts/*.mp4
+
+# Keep the text prompts for reference
+# VEnhancer/prompts/*.txt
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
