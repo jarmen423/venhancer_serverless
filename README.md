@@ -163,6 +163,43 @@ venhancer_serverless/
 - [VEnhancer](https://github.com/Vchitect/VEnhancer) by Vchitect
 - [RunPod](https://runpod.io) for serverless GPU infrastructure
 
+## Local Scripting
+`upscale.py`
+Usage:
+# Opens tkinter file picker
+python upscale.py
+# Specify file directly
+python upscale.py --file video.mp4
+# Use existing R2 URL
+python upscale.py --url "https://...r2.cloudflarestorage.com/bucket/file.mp4"
+# With custom settings
+python upscale.py --file video.mp4 --scale 4 --fps 60 --noise 200
+# Just get URL, don't download
+python upscale.py --file video.mp4 --no-download
+CLI Flags:
+| Flag | Default | Description |
+|------|---------|-------------|
+| --file, -f | - | Local video file path |
+| --url, -u | - | Existing R2 video URL |
+| --scale, -s | 4.0 | Upscale factor (1-8) |
+| --fps | 30 | Target FPS |
+| --noise | 250 | Noise augmentation (0-300) |
+| --solver | fast | fast (15 steps) or normal |
+| --prompt, -p | - | Optional text prompt |
+| --output, -o | auto | Output file path |
+| --no-download | false | Just print URL, don't download |
+3. Updated .env.example
+Added RUNPOD_API_KEY and RUNPOD_ENDPOINT_ID documentation.
+---
+To Test Locally
+# Install dependencies for the client script
+pip install requests boto3 python-dotenv
+# Run with file picker
+python upscale.py
+# Or with a file
+python upscale.py --file "C:\path\to\video.mp4"
+---
+
 ## License
 
 This project wraps the VEnhancer model. See the [VEnhancer repository](https://github.com/Vchitect/VEnhancer) for model licensing terms.
