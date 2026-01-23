@@ -181,10 +181,16 @@ def handler(job: Dict[str, Any]) -> Dict[str, Any]:
         if storage is None:
             storage = R2Storage()
 
-        # Download input video
+        # Download input video (use R2 client for authenticated downloads)
         runpod.serverless.progress_update(job, "Downloading input video...")
         input_path = os.path.join(temp_dir, "input.mp4")
-        download_video(params["video_url"], input_path)
+        download_video(
+            params["video_url"],
+            input_path,
+            r2_client=storage._client,
+            r2_endpoint_url=storage.endpoint_url,
+            r2_bucket=storage.bucket_name,
+        )
         logger.info(f"Downloaded input video to {input_path}")
 
         # Prepare output path

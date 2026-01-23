@@ -8,7 +8,8 @@ import os
 import logging
 import tempfile
 from typing import Optional
-from urllib.parse import urlparse
+from urllib.parse import urlparse, unquote
+import re
 
 import boto3
 from botocore.config import Config
@@ -269,16 +270,90 @@ class R2Storage:
         logger.info(f"Deleted s3://{bucket}/{key}")
 
 
-def download_video(url: str, local_path: Optional[str] = None) -> str:
+def parse_r2_url(
+    url: str, endpoint_url: Optional[str] = None
+) -> Optional[tuple[str, str]]:
+    """
+    Parse an R2 URL to extract bucket and key.
+
+    Supports two URL formats:
+    1. Virtual-hosted style: https://<bucket>.<account_id>.r2.cloudflarestorage.com/<key>
+    2. Path style: https://<account_id>.r2.cloudflarestorage.com/<bucket>/<key>
+
+    Args:
+        url: The URL to parse
+        endpoint_url: The configured R2 endpoint (e.g., https://<account_id>.r2.cloudflarestorage.com)
+
+    Returns:
+        Tuple of (bucket, key) if URL is an R2 URL, None otherwise
+    """
+    if not url:
+        return None
+
+    parsed = urlparse(url)
+    host = parsed.netloc.lower()
+
+    # Check if this is an R2 URL
+    if "r2.cloudflarestorage.com" not in host:
+        return None
+
+    # Get the path without leading slash and query params
+    path = unquote(parsed.path.lstrip("/"))
+    if not path:
+        return None
+
+    # If endpoint_url is provided, check if this URL matches it (path style)
+    if endpoint_url:
+        endpoint_parsed = urlparse(endpoint_url)
+        endpoint_host = endpoint_parsed.netloc.lower()
+
+        if host == endpoint_host:
+            # Path style: /<bucket>/<key>
+            parts = path.split("/", 1)
+            if len(parts) >= 2:
+                return (parts[0], parts[1])
+            return None
+
+    # Check for virtual-hosted style: <bucket>.<account_id>.r2.cloudflarestorage.com
+    # Pattern: bucket is the subdomain before account_id
+    r2_pattern = r"^([^.]+)\.([a-f0-9]+)\.r2\.cloudflarestorage\.com$"
+    match = re.match(r2_pattern, host)
+    if match:
+        bucket = match.group(1)
+        return (bucket, path)
+
+    # Fallback: path style without endpoint check
+    # Host is <account_id>.r2.cloudflarestorage.com, path is /<bucket>/<key>
+    account_pattern = r"^([a-f0-9]+)\.r2\.cloudflarestorage\.com$"
+    if re.match(account_pattern, host):
+        parts = path.split("/", 1)
+        if len(parts) >= 2:
+            return (parts[0], parts[1])
+
+    return None
+
+
+def download_video(
+    url: str,
+    local_path: Optional[str] = None,
+    r2_client: Optional[boto3.client] = None,
+    r2_endpoint_url: Optional[str] = None,
+    r2_bucket: Optional[str] = None,
+) -> str:
     """
     Download a video from any URL to a local path.
 
-    This is a standalone function that doesn't require R2 credentials,
-    useful for downloading from presigned URLs.
+    Supports:
+    - R2 URLs (authenticated via boto3 client if provided)
+    - Presigned URLs (no auth needed)
+    - Regular HTTP URLs
 
     Args:
         url: URL to download from
         local_path: Local path to save (auto-generated if not specified)
+        r2_client: Optional boto3 S3 client for authenticated R2 downloads
+        r2_endpoint_url: Optional R2 endpoint URL to help parse R2 URLs
+        r2_bucket: Optional default bucket name (used if URL parsing finds no bucket)
 
     Returns:
         Local path where the video was saved
@@ -291,6 +366,28 @@ def download_video(url: str, local_path: Optional[str] = None) -> str:
         fd, local_path = tempfile.mkstemp(suffix=suffix)
         os.close(fd)
 
+    # Ensure parent directory exists
+    os.makedirs(os.path.dirname(local_path) or ".", exist_ok=True)
+
+    # Check if this is an R2 URL that we can download with credentials
+    r2_info = parse_r2_url(url, r2_endpoint_url)
+
+    if r2_info and r2_client:
+        bucket, key = r2_info
+        logger.info(f"Downloading from R2 (authenticated): s3://{bucket}/{key}")
+
+        try:
+            r2_client.download_file(bucket, key, local_path)
+            file_size = os.path.getsize(local_path)
+            logger.info(f"Downloaded {file_size / 1024 / 1024:.2f} MB to {local_path}")
+            return local_path
+        except ClientError as e:
+            logger.warning(
+                f"R2 authenticated download failed: {e}, falling back to HTTP"
+            )
+            # Fall through to HTTP download
+
+    # HTTP download (for presigned URLs, external URLs, or fallback)
     logger.info(f"Downloading video from: {url[:100]}...")
 
     response = requests.get(url, stream=True, timeout=600)

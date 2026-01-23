@@ -76,3 +76,5 @@ VEnhancer/prompts/*.mp4
 
 # VEnhancer assets (large gif files)
 VEnhancer/assets/
+
+*.mp4

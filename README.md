@@ -52,6 +52,23 @@ curl -X POST https://api.runpod.ai/v2/YOUR_ENDPOINT_ID/run \
   }'
 ```
 
+```bash
+curl -X POST https://api.runpod.ai/v2/kon224m4xicgaz/run \
+    -H 'Content-Type: application/json' \
+    -H 'Authorization: Bearer $RUNPOD_API_KEY' \
+    -d '{"input": {
+          "video_url": "https://d1b7434a57ef02507a45e4f50b746827.r2.cloudflarestorage.com/runpod/turn_table.mp4",
+          "up_scale": 4,
+          "target_fps": 30,
+          "noise_aug": 250,
+          "solver_mode: "fast"
+          }
+        }'
+```
+```powershell
+Invoke-RestMethod -Uri "https://api.runpod.ai/v2/kon224m4xicgaz/run" -Method POST -Headers @{"Content-Type"="application/json";"Authorization"="Bearer $env:RUNPOD_API_KEY"} -Body '{"input":{"video_url":"https://d1b7434a57ef02507a45e4f50b746827.r2.cloudflarestorage.com/runpod/turn_table.mp4","up_scale":4,"target_fps":30,"noise_aug":250,"solver_mode":"fast"}}'
+```
+
 ## Configuration
 
 ### Environment Variables
